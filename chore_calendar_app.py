@@ -2625,20 +2625,16 @@ TEMPLATE = r"""
       }
 
       if (existingTask) {
+        // A title or icon edit should not move a chore pinned by drag and drop.
+        const keepDate = period === existingTask.period &&
+          (isCustom || (period === "monthly" && day === existingTask.day));
+        if (!keepDate) {
+          delete existingTask.month_date;
+        }
         existingTask.title = title;
         existingTask.icon = (iconInput || defaultIcon(title)).slice(0, 4);
         existingTask.period = period;
         existingTask.day = day;
-        if (period === "daily" || period === "weekly" || period === "custom" || isCustom) {
-          delete existingTask.month_date;
-        } else {
-          const manualDate = parseMonthDate(existingTask.month_date);
-          if (manualDate === null) {
-            delete existingTask.month_date;
-          } else {
-            existingTask.month_date = manualDate;
-          }
-        }
         if (period === "custom" && !existingTask.placements) {
           existingTask.placements = [];
         }
